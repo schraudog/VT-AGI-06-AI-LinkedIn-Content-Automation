@@ -1,0 +1,242 @@
+{
+  "name": "FinEdge - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a9db1a04-58b6-4855-bb0a-43de682dbef0",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c780851-4839-448b-9de4-012fd2b9e669",
+              "name": "workflow_name",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "19d4f1d6-6c0a-4d82-bed0-588367329db4",
+              "name": "execution_id",
+              "value": "={{ $json.execution?.id ?? 'N/A' }}",
+              "type": "number"
+            },
+            {
+              "id": "e8df0481-ab3f-4a69-8831-50f8ea816817",
+              "name": "failed_node",
+              "value": "={{ $json.execution?.lastNodeExecuted ?? 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "c4a2cf38-ed6c-4556-959a-0cf853529024",
+              "name": "error_message",
+              "value": "={{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'Unknown error' }}",
+              "type": "string"
+            },
+            {
+              "id": "dfe0001b-b45e-4f44-822c-7fb642d99a3a",
+              "name": "execution_url",
+              "value": "={{ $json.execution?.url ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "5122e29a-dece-4479-a17a-6168512f9ca3",
+              "name": "error_timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fce23fe0-c509-4d24-a03c-b6bcfe982ffa",
+      "name": "Prepare Error Details"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#finedge-linkedin-review",
+          "mode": "name"
+        },
+        "text": "=\n{{ \"🚨 *FinEdge LinkedIn Automation — FAILURE*\\n\\n\" +\n\"*Workflow:* \" + $json.workflow_name + \"\\n\" +\n\"*Execution ID:* \" + $json.execution_id + \"\\n\" +\n\"*Failed Node:* \" + $json.failed_node + \"\\n\" +\n\"*Error:* \" + $json.error_message + \"\\n\" +\n\"*Timestamp:* \" + $json.error_timestamp + \"\\n\\n\" +\n\"⚠️ Automation stopped. Review the failed execution in n8n.\" }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "607a91bf-8620-4df0-8db8-1ead8c570f3a",
+      "name": "Slack - Error Notification",
+      "webhookId": "f44f6651-63b6-4da8-9eef-77531b6dca42",
+      "credentials": {
+        "slackApi": {
+          "id": "GTqSqnmYEJXbhmRL",
+          "name": "Slack - FinEdge Review Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "GjmF0vh8u23RLTOb",
+          "mode": "list",
+          "cachedResultName": "FinEdge_LinkedIn_Error_Audit",
+          "cachedResultUrl": "/projects/cFA0oYZs7JAdB6GC/datatables/GjmF0vh8u23RLTOb"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow_name": "={{ $('Prepare Error Details').first().json.workflow_name }}",
+            "execution_id": "={{ $('Prepare Error Details').first().json.execution_id }}",
+            "failed_node": "={{ $('Prepare Error Details').first().json.failed_node }}",
+            "error_message": "={{ $('Prepare Error Details').first().json.error_message }}",
+            "execution_url": "={{ $('Prepare Error Details').first().json.execution_url }}",
+            "error_timestamp": "={{ $('Prepare Error Details').first().json.error_timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow_name",
+              "displayName": "workflow_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "failed_node",
+              "displayName": "failed_node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_timestamp",
+              "displayName": "error_timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "079a3ec9-a99d-4b2c-b5cf-400a634b9a85",
+      "name": "Log Workflow Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Error Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Error Details": {
+      "main": [
+        [
+          {
+            "node": "Slack - Error Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Error Notification": {
+      "main": [
+        [
+          {
+            "node": "Log Workflow Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf7851be-e7a1-452f-9cb7-92af48d09d4b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "da6d4fb587936ff6ba68fb31877a56ec13a20aae8e9247d0ed6f98d75f429110"
+  },
+  "nodeGroups": [],
+  "id": "zmdmida3gEMlFeNk",
+  "tags": []
+}

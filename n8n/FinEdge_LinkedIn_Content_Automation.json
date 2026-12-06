@@ -1,0 +1,1134 @@
+{
+  "name": "FinEdge - LinkedIn Content Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "117f8a21-f816-4b5b-90c1-387a314c4f3c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.17.0.1:8000/linkedin",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=brand_name",
+              "value": "={{ $json.brand_name }}"
+            },
+            {
+              "name": "audience",
+              "value": "={{ $json.audience }}"
+            },
+            {
+              "name": "topic",
+              "value": "={{ $json.topic }}"
+            },
+            {
+              "name": "tone",
+              "value": "={{ $json.tone }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "410d0f33-3f45-434e-8141-ddc409304cce",
+      "name": "AutoGen Microservice"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7284488d-8d7b-4ffd-8546-0a2e3c62f7da",
+              "name": "brand_name",
+              "value": "FinEdge Mumbai",
+              "type": "string"
+            },
+            {
+              "id": "17f707e5-03a7-436d-a426-5aee098137d2",
+              "name": "audience",
+              "value": "Financial executives and fintech leaders",
+              "type": "string"
+            },
+            {
+              "id": "99922eb3-c3cd-4ae2-82f0-f8a8fde368dc",
+              "name": "topic",
+              "value": "AI-powered fraud detection",
+              "type": "string"
+            },
+            {
+              "id": "a5dbb10d-8776-4d36-ad6c-ece39bb8eb2d",
+              "name": "tone",
+              "value": "Professional and informative",
+              "type": "string"
+            },
+            {
+              "id": "ea135a96-e221-4e23-843a-a7b17dd4cf99",
+              "name": "min_confidence",
+              "value": 0.85,
+              "type": "number"
+            },
+            {
+              "id": "b3ef2f88-20f1-429d-ac04-4224d00062c4",
+              "name": "dry_run",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1962ba81-9efc-45f3-8b55-07b63b277460",
+      "name": "Brand Config"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a3a84d59-1f68-4d9c-9ef9-61a80f27f1e5",
+              "name": "final_post",
+              "value": "= {{ $json.draft + '\\n\\n' + $json.hashtags.join(' ') }}",
+              "type": "string"
+            },
+            {
+              "id": "70660cbc-722d-4ee3-afd7-85411b0d8955",
+              "name": "confidence",
+              "value": "={{ $json.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "90974acc-0fb2-4a4b-8d23-4561b952a8a1",
+              "name": "selected_idea",
+              "value": "={{ $json.ideas[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "b73d61fe-7274-4272-ae18-0794b5b9f201",
+      "name": "Compose Final"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "404f5251-d9cb-451e-92ec-ff1339107d26",
+              "leftValue": "={{ $json.confidence }}",
+              "rightValue": "={{ $('Brand Config').first().json.min_confidence }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        80,
+        272
+      ],
+      "id": "8feb909c-fed6-46bc-8fc8-2c3f7367e525",
+      "name": "Approval Gate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b1880ed8-fc82-4373-b132-42be184f0adb",
+              "leftValue": "={{ $('Brand Config').item.json.dry_run }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        208
+      ],
+      "id": "88f15fd4-52d1-4e94-9f6d-ac5beae4d7b1",
+      "name": "Dry Run Gate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4bb23071-620d-4490-84fc-b72edb5c442b",
+              "name": "routing_status",
+              "value": "pending_human_approval",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        464
+      ],
+      "id": "5bd63e13-d4fb-4da4-aeb7-3750638dbe51",
+      "name": "Pending Human Approval"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd2088d1-8e66-46af-8338-036a1d5e44c8",
+              "name": "routing_status",
+              "value": "dry_run_review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        704,
+        224
+      ],
+      "id": "c2d080e4-9e7a-43b5-8aee-6ffd444c2b42",
+      "name": "Dry Run Review"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e35cd9e-94a1-4d79-968d-8d2cd2ead846",
+              "name": "routing_staus",
+              "value": "low_confidence_review",
+              "type": "string"
+            },
+            {
+              "id": "1515d7a8-44f4-42e2-91c4-d8ac4bc84273",
+              "name": "approval_status",
+              "value": "low_confidence_review",
+              "type": "string"
+            },
+            {
+              "id": "34664d67-ec88-4ef3-ab5b-218ef52117b3",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "6203cf75-7290-4b5a-a904-02d57a69fe93",
+              "name": "topic",
+              "value": "={{ $('Brand Config').item.json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "406860cf-f2d8-41c3-80fc-eeb0861a356e",
+              "name": "final_post",
+              "value": "={{ $('Compose Final').item.json.final_post }}",
+              "type": "string"
+            },
+            {
+              "id": "65dfe7ba-d51e-42bc-af33-e30f74d0f68f",
+              "name": "confidence",
+              "value": "={{ $('Compose Final').item.json.confidence }}",
+              "type": "string"
+            },
+            {
+              "id": "49744f0b-d852-4324-819c-56f841405748",
+              "name": "fastapi_execution_id",
+              "value": "={{ $('Compose Final').first().json.fastapi_execution_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        256,
+        384
+      ],
+      "id": "e58df7db-5692-475e-96ab-f51484fdd494",
+      "name": "Low Confidence Review"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#finedge-linkedin-review",
+          "mode": "name"
+        },
+        "text": "=\n{{ \"📝 *FinEdge LinkedIn Draft — Dry Run Review*\\n\\n\" +\n\"*Status:* \" + $json.routing_status + \"\\n\" +\n\"*Confidence:* \" + $json.confidence + \"\\n\" +\n\"*Selected Idea:* \" + $json.selected_idea + \"\\n\\n\" +\n\"*Generated Post:*\\n\" + $json.final_post + \"\\n\\n\" +\n\"⚠️ TEST ONLY — Not published to LinkedIn.\" }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        976,
+        224
+      ],
+      "id": "594fb5ed-0d16-42b7-8116-5a2382d2461b",
+      "name": "Slack - Dry Run Notification",
+      "webhookId": "f1ce2cc8-1589-46cd-87e2-c655d7749824",
+      "credentials": {
+        "slackApi": {
+          "id": "GTqSqnmYEJXbhmRL",
+          "name": "Slack - FinEdge Review Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#finedge-linkedin-review",
+          "mode": "name"
+        },
+        "message": "=\n{{ \"FinEdge LinkedIn Draft - Approval Test\\n\\n\" +\n\"Review the draft in the previous Slack notification.\\n\\n\" +\n\"Please APPROVE or REJECT this draft.\\n\\n\" +\n\"TEST ONLY - Approval will not publish to LinkedIn.\" }}\n",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1152,
+        224
+      ],
+      "id": "a27d27eb-9922-441b-990c-66cf1580922a",
+      "name": "Slack - Human Approval",
+      "webhookId": "db8363d0-2321-4257-904c-73fa841dc311",
+      "credentials": {
+        "slackApi": {
+          "id": "GTqSqnmYEJXbhmRL",
+          "name": "Slack - FinEdge Review Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "247ab906-0df6-4e07-b31f-b5212b51321f",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1360,
+        224
+      ],
+      "id": "b7a8a689-eef1-4cb9-a1aa-48a1845f9625",
+      "name": "Decision Gate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b0ffa2b-0ddc-4daf-b86c-e03d9de32744",
+              "name": "approval_status",
+              "value": "human_approved",
+              "type": "string"
+            },
+            {
+              "id": "acf4ec75-8736-41c6-8468-99e837fca807",
+              "name": "responded_at",
+              "value": "={{ $json.data.respondedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "26389009-1ebd-40ef-873c-c3f7448f76ae",
+              "name": "final_post",
+              "value": "={{ $('Compose Final').item.json.final_post }}",
+              "type": "string"
+            },
+            {
+              "id": "e45201fa-6f11-4be8-b992-09f1795dda3b",
+              "name": "topic",
+              "value": "={{ $('Brand Config').item.json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "cd9876ea-db9c-4c48-87ef-8d454d7fe230",
+              "name": "confidence",
+              "value": "={{ $('Compose Final').item.json.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "6a7559e8-6a66-43eb-9b93-ce8e942c201b",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d880aea3-f4c6-4afe-b141-f9a0d0e07c74",
+              "name": "fastapi_execution_id",
+              "value": "={{ $('Compose Final').first().json.fastapi_execution_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1584,
+        112
+      ],
+      "id": "205afb32-cc5b-4ab7-9a57-276ca85b2ed1",
+      "name": "Human Approved"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33b7c663-4dd1-48ff-958b-1b2eb6583472",
+              "name": "approval_status",
+              "value": "human_rejected",
+              "type": "string"
+            },
+            {
+              "id": "c1c0d3ed-b1d0-4ae2-87ce-375d1cb1d5c8",
+              "name": "responded_at",
+              "value": "={{ $json.data.respondedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "bf7d3d0a-c4d5-41ea-8133-d0dd5251523e",
+              "name": "final_post",
+              "value": "={{ $('Compose Final').item.json.final_post }}",
+              "type": "string"
+            },
+            {
+              "id": "4dbc5f21-dcb2-4b35-9067-d6a61046e897",
+              "name": "topic",
+              "value": "={{ $('Brand Config').item.json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "639ce195-19e4-48bf-9e0e-dfa5cdce1f50",
+              "name": "confidence",
+              "value": "={{ $('Compose Final').item.json.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "103639b3-e5dc-47c9-bb29-668888536c93",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "5734165e-f217-4cdf-8c2b-7d38c7c33165",
+              "name": "fastapi_execution_id",
+              "value": "={{ $('Compose Final').first().json.fastapi_execution_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1584,
+        320
+      ],
+      "id": "45e76665-e375-4c4f-a4fb-07cb96c3036b",
+      "name": "Human Rejected"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "5xBoPJct6vQsmauJ",
+          "mode": "list",
+          "cachedResultName": "FinEdge_LinkedIn_Approval_Audit",
+          "cachedResultUrl": "/projects/cFA0oYZs7JAdB6GC/datatables/5xBoPJct6vQsmauJ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "execution_id": "={{ $execution.id }}",
+            "topic": "={{ $json.topic }}",
+            "final_post": "={{ $json.final_post }}",
+            "confidence": "={{ $json.confidence }}",
+            "approval_status": "={{ $json.approval_status }}",
+            "responded_at": "={{ $json.responded_at }}",
+            "fastapi_execution_id": "={{ $json.fastapi_execution_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "final_post",
+              "displayName": "final_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "responded_at",
+              "displayName": "responded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fastapi_execution_id",
+              "displayName": "fastapi_execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        112
+      ],
+      "id": "1b5d92a7-5b66-4cfa-9983-d180113739b3",
+      "name": "Log Human Approval"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "5xBoPJct6vQsmauJ",
+          "mode": "list",
+          "cachedResultName": "FinEdge_LinkedIn_Approval_Audit",
+          "cachedResultUrl": "/projects/cFA0oYZs7JAdB6GC/datatables/5xBoPJct6vQsmauJ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "execution_id": "={{ $execution.id }}",
+            "topic": "={{ $json.topic }}",
+            "final_post": "={{ $json.final_post }}",
+            "confidence": "={{ $json.confidence }}",
+            "approval_status": "={{ $json.approval_status }}",
+            "responded_at": "={{ $json.responded_at }}",
+            "fastapi_execution_id": "={{ $json.fastapi_execution_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "final_post",
+              "displayName": "final_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "responded_at",
+              "displayName": "responded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fastapi_execution_id",
+              "displayName": "fastapi_execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        320
+      ],
+      "id": "16a8d6e5-c5e8-4476-902e-7f135bba036e",
+      "name": "Log Human Rejections"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "5xBoPJct6vQsmauJ",
+          "mode": "list",
+          "cachedResultName": "FinEdge_LinkedIn_Approval_Audit",
+          "cachedResultUrl": "/projects/cFA0oYZs7JAdB6GC/datatables/5xBoPJct6vQsmauJ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "execution_id": "={{ $execution.id }}",
+            "topic": "={{ $json.topic }}",
+            "confidence": "={{ $json.confidence }}",
+            "final_post": "={{ $json.final_post }}",
+            "approval_status": "={{ $json.approval_status }}",
+            "fastapi_execution_id": "={{ $json.fastapi_execution_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "final_post",
+              "displayName": "final_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "responded_at",
+              "displayName": "responded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fastapi_execution_id",
+              "displayName": "fastapi_execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        496
+      ],
+      "id": "8285942f-0dfd-4a3e-a8af-899a9b965bf4",
+      "name": "Log Low Confidence Review"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item => {\n  const response = item.json;\n\n  // Support both the original pinned JSON\n  // and the new full HTTP response.\n  const body = response.body ?? response;\n\n  return {\n    json: {\n      ...body,\n      fastapi_execution_id:\n        response.headers?.['x-execution-id'] ?? null\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a780251d-e675-4788-93f3-d61b30211557",
+      "name": "Normalize API Response"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -176
+      ],
+      "id": "be0acd0e-8e62-4622-b6f3-8d26c8b3da4f",
+      "name": "Schedule - LinkedIn Content"
+    }
+  ],
+  "pinData": {
+    "AutoGen Microservice": [
+      {
+        "json": {
+          "body": {
+            "ideas": [
+              "Exploring how AI-powered fraud detection is revolutionizing risk management strategies for financial institutions and enhancing compliance.",
+              "A deep dive into recent advancements in machine learning algorithms that strengthen fraud prevention in fintech, with case studies from leading banks.",
+              "Best practices for integrating AI-driven fraud detection tools seamlessly into existing financial systems to minimize operational disruptions and maximize security."
+            ],
+            "draft": "In the dynamic landscape of finance, AI-powered fraud detection is transforming risk management strategies. Financial institutions are leveraging advanced algorithms to identify anomalies and detect fraudulent activities in real time, significantly reducing potential losses. This technology not only enhances operational efficiency but also strengthens compliance frameworks by providing actionable insights and maintaining regulatory standards. As fintech leaders and financial executives, embracing AI-driven solutions is pivotal to safeguarding assets and building trust. At FinEdge Mumbai, we recognize the critical role AI plays in reshaping risk management and are committed to empowering institutions with cutting-edge innovations.",
+            "confidence": 0.95,
+            "hashtags": [
+              "#AIFraudDetection",
+              "#RiskManagement",
+              "#FintechInnovation",
+              "#FinancialCompliance",
+              "#AIinFinance"
+            ]
+          },
+          "headers": {
+            "date": "Sun, 06 Dec 2026 18:19:16 GMT",
+            "server": "uvicorn",
+            "content-length": "1351",
+            "content-type": "application/json",
+            "x-execution-id": "69be521d-61df-4693-a4b8-7edf55741809",
+            "connection": "close"
+          },
+          "statusCode": 200,
+          "statusMessage": "OK"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Config": {
+      "main": [
+        [
+          {
+            "node": "AutoGen Microservice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AutoGen Microservice": {
+      "main": [
+        [
+          {
+            "node": "Normalize API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Final": {
+      "main": [
+        [
+          {
+            "node": "Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "Dry Run Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Low Confidence Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dry Run Gate": {
+      "main": [
+        [
+          {
+            "node": "Dry Run Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pending Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dry Run Review": {
+      "main": [
+        [
+          {
+            "node": "Slack - Dry Run Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Dry Run Notification": {
+      "main": [
+        [
+          {
+            "node": "Slack - Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Decision Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Gate": {
+      "main": [
+        [
+          {
+            "node": "Human Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approved": {
+      "main": [
+        [
+          {
+            "node": "Log Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Rejected": {
+      "main": [
+        [
+          {
+            "node": "Log Human Rejections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Low Confidence Review": {
+      "main": [
+        [
+          {
+            "node": "Log Low Confidence Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize API Response": {
+      "main": [
+        [
+          {
+            "node": "Compose Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule - LinkedIn Content": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "zmdmida3gEMlFeNk",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "4f0a256f-efcd-4a7a-9fb1-c15a524ceeda",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "da6d4fb587936ff6ba68fb31877a56ec13a20aae8e9247d0ed6f98d75f429110"
+  },
+  "nodeGroups": [],
+  "id": "zMpJUlzY3c9tSpz1",
+  "tags": []
+}
